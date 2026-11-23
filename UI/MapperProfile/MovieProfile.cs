@@ -19,6 +19,9 @@ namespace UI.MapperProfile
                 .ForMember(dest => dest.User, opt => opt.Ignore());
 
             CreateMap<MovieDto, MovieResponse>();
+
+            CreateMap<CreateMovieRequest, Movie>();
+            CreateMap<UpdateMovieRequest, Movie>();
         }
     }
 }

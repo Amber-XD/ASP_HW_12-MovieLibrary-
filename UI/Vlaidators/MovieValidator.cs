@@ -20,7 +20,7 @@ namespace UI.Vlaidators
                 .WithMessage("Description cannot exceed 2000 characters.");
 
             RuleFor(m => m.ReleaseDate)
-                .NotEmpty()
+                .Must(date => date != default)
                 .WithMessage("Release date is required.")
                 .LessThanOrEqualTo(DateTime.Now)
                 .WithMessage("Release date cannot be in the future.");

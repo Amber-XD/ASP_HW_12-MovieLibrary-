@@ -30,9 +30,8 @@ namespace Bll.Service
             await _movieRepository.SaveChangesAsync();
         }
 
-        public async Task UpdateMovieAsync(MovieDto movieDto, string userId)
+        public async Task UpdateMovieAsync(Movie movie, string userId)
         {
-            var movie = _mapper.Map<Movie>(movieDto);
             await _movieRepository.UpdateAsync(movie, userId);
             await _movieRepository.SaveChangesAsync();
         }
