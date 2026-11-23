@@ -9,7 +9,7 @@ using Domain.Models;
 
 namespace Bll.Service
 {
-    public class MovieService(MovieRepository _movieRepository, IMapper _mapper)
+    public class MovieService(IMovieRepository _movieRepository, IMapper _mapper) : IMovieService
     {
         public async Task<List<MovieDto>> GetAllMoviesAsync() =>
             _mapper.Map<List<MovieDto>>(await _movieRepository.GetAllAsync());
@@ -56,7 +56,7 @@ namespace Bll.Service
                 MovieSearchField.Name => m.Name.ToLower().Contains(value),
                 MovieSearchField.Genre => m.Genre.ToLower().Contains(value),
                 MovieSearchField.Director => m.Director.ToLower().Contains(value),
-                MovieSearchField.Year => m.ReleaseDate.Year.ToString().Contains(value),
+                MovieSearchField.Year => m.ReleaseYear.ToString().Contains(value),
                 MovieSearchField.Country => m.Country.ToLower().Contains(value),
                 MovieSearchField.Keyword => m.Keyword.ToLower().Contains(value),
                 _ => false

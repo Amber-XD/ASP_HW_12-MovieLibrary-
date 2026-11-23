@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿
+using AutoMapper;
 using Bll.DTO;
 using Bll.Service;
 using Domain.Models;
@@ -13,9 +14,14 @@ namespace UI.Controllers
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class MovieController(MovieService _movieService, IValidator<Movie> _movieValidator, IMapper mapper) : ControllerBase
+    public class MovieController(
+        IMovieService _movieService,
+        IValidator<CreateMovieRequest> _createMovieValidator,
+        IValidator<UpdateMovieRequest> _updateMovieValidator,
+        IMapper mapper) : ControllerBase
     {
-        private string? CurrentUserId => User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+        private string? CurrentUserId =>
+            User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
 
         [HttpGet]
         public async Task<ActionResult<List<MovieResponse>>> GetAll()
@@ -24,7 +30,6 @@ namespace UI.Controllers
                 return Unauthorized();
 
             var movies = await _movieService.GetAllMoviesByUserIdAsync(CurrentUserId);
-
             var response = mapper.Map<List<MovieResponse>>(movies);
 
             return Ok(response);
@@ -47,7 +52,9 @@ namespace UI.Controllers
         }
 
         [HttpGet("search")]
-        public async Task<ActionResult<List<MovieResponse>>> Search([FromQuery] MovieSearchField field, [FromQuery] string value)
+        public async Task<ActionResult<List<MovieResponse>>> Search(
+            [FromQuery] MovieSearchField field,
+            [FromQuery] string value)
         {
             if (CurrentUserId == null)
                 return Unauthorized();
@@ -68,13 +75,13 @@ namespace UI.Controllers
             if (CurrentUserId == null)
                 return Unauthorized();
 
-            var movie = mapper.Map<Movie>(request);
-            movie.UserId = CurrentUserId;
-
-            var validation = await _movieValidator.ValidateAsync(movie);
+            var validation = await _createMovieValidator.ValidateAsync(request);
 
             if (!validation.IsValid)
                 return BadRequest(validation.Errors);
+
+            var movie = mapper.Map<Movie>(request);
+            movie.UserId = CurrentUserId;
 
             await _movieService.AddMovieAsync(movie);
 
@@ -87,7 +94,9 @@ namespace UI.Controllers
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> UpdateAsync([FromRoute] int id, [FromBody] UpdateMovieRequest request)
+        public async Task<IActionResult> UpdateAsync(
+            [FromRoute] int id,
+            [FromBody] UpdateMovieRequest request)
         {
             if (CurrentUserId == null)
                 return Unauthorized();
@@ -99,14 +108,14 @@ namespace UI.Controllers
             if (existingMovie == null)
                 return NotFound("Movie not found.");
 
-            var movie = mapper.Map<Movie>(request);
-            movie.Id = id;
-            movie.UserId = CurrentUserId;
-
-            var validation = await _movieValidator.ValidateAsync(movie);
+            var validation = await _updateMovieValidator.ValidateAsync(request);
 
             if (!validation.IsValid)
                 return BadRequest(validation.Errors);
+
+            var movie = mapper.Map<Movie>(request);
+            movie.Id = id;
+            movie.UserId = CurrentUserId;
 
             await _movieService.UpdateMovieAsync(movie, CurrentUserId);
 
@@ -130,7 +139,5 @@ namespace UI.Controllers
 
             return NoContent();
         }
-
-
     }
 }

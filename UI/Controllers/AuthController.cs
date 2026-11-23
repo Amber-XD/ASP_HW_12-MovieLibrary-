@@ -12,7 +12,11 @@ namespace UI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController(IdentityAuthService _identityAuthService, IValidator<IdentityRegisterRequest> _registervalidator, IValidator<IdentityLoginRequest> _loginValidator, IMapper mapper) : ControllerBase
+    public class AuthController(
+        IdentityAuthService _identityAuthService, 
+        IValidator<IdentityRegisterRequest> _registervalidator, 
+        IValidator<IdentityLoginRequest> _loginValidator, 
+        IMapper mapper) : ControllerBase
     {
         [HttpPost("register")]
         public async Task<ActionResult<RegistrationResult>> Register([FromBody] IdentityRegisterRequest data)

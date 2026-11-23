@@ -1,7 +1,7 @@
 ﻿using UI.Contracts;
 using FluentValidation;
 
-namespace UI.Vlaidators
+namespace UI.Validators
 {
     public class IdentityRegisterRequestValidator : AbstractValidator<IdentityRegisterRequest>
     {

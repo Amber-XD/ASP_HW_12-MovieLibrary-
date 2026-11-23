@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DLL.Repository
 {
-    public class MovieRepository(AppDbContext context) : IRepository<Movie>
+    public class MovieRepository(AppDbContext context) : IMovieRepository
     {
         public async Task CreateAsync(Movie entity) => await context.Movies.AddAsync(entity);
 
@@ -46,7 +46,7 @@ namespace DLL.Repository
 
             if (movieFilter.ReleaseYear.HasValue)
             {
-                query = query.Where(m => m.ReleaseDate.Year == movieFilter.ReleaseYear.Value);
+                query = query.Where(m => m.ReleaseYear == movieFilter.ReleaseYear.Value);
             }
 
             if (!string.IsNullOrEmpty(movieFilter.Description))
@@ -89,7 +89,7 @@ namespace DLL.Repository
             {
                 existingMovie.Name = entity.Name;
                 existingMovie.Description = entity.Description;
-                existingMovie.ReleaseDate = entity.ReleaseDate;
+                existingMovie.ReleaseYear = entity.ReleaseYear;
                 existingMovie.Genre = entity.Genre;
                 existingMovie.Director = entity.Director;
                 existingMovie.PosterUrl = entity.PosterUrl;

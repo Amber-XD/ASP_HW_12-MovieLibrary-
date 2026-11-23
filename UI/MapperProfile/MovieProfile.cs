@@ -10,18 +10,24 @@ namespace UI.MapperProfile
     {
         public MovieProfile()
         {
-            CreateMap<Movie, MovieResponse>()
-            .ForMember(dest => dest.ReleaseYear,
-                opt => opt.MapFrom(src => src.ReleaseDate.Year));
+            CreateMap<Movie, MovieResponse>();
 
             CreateMap<MovieDto, Movie>()
                 .ForMember(dest => dest.UserId, opt => opt.Ignore())
-                .ForMember(dest => dest.User, opt => opt.Ignore());
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.Comments, opt => opt.Ignore());
+
 
             CreateMap<MovieDto, MovieResponse>();
 
             CreateMap<CreateMovieRequest, Movie>();
             CreateMap<UpdateMovieRequest, Movie>();
+
+            CreateMap<CreateMovieCommentRequest, MovieComment>();
+            CreateMap<UpdateMovieCommentRequest, MovieComment>();
+            CreateMap<MovieComment, MovieCommentResponse>();
+
+
         }
     }
 }

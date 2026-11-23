@@ -37,7 +37,9 @@ namespace Bll.MapperProfile
 
             CreateMap<Movie, MovieDto>()
                 .ForMember(dest => dest.ReleaseYear,
-                    opt => opt.MapFrom(src => src.ReleaseDate.Year));
+                    opt => opt.MapFrom(src => src.ReleaseYear));
+
+            CreateMap<MovieComment, MovieCommentDto>();
         }
     }
 }

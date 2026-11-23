@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
+using Bll.MapperProfile;
 using Bll.Service;
 using DLL.Context;
 using DLL.Repository;
@@ -10,15 +11,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using UI.MapperProfile;
-using Bll.MapperProfile;
-using UI.Vlaidators;
 using Microsoft.OpenApi;
+using UI.MapperProfile;
+using UI.Validators;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.NumberHandling =
+            JsonNumberHandling.Strict;
+    });
 
 builder.Services.AddCors(options =>
 {
@@ -28,6 +34,12 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
+});
+
+
+builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
+{
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
 });
 
 builder.Services.AddOpenApi(options =>
@@ -114,19 +126,17 @@ builder.Services
 //Додаємо авторизацію
 builder.Services.AddAuthorization();
 
-//builder.Services.AddTransient<UserService>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateMovieRequestValidator>();
 
-builder.Services.AddValidatorsFromAssemblyContaining<IdentityRegisterRequestValidator>();
-builder.Services.AddValidatorsFromAssemblyContaining<IdentityLoginRequestValidator>();
-builder.Services.AddValidatorsFromAssemblyContaining<MovieValidator>();
-
-//builder.Services.AddTransient<UserService>();
 
 builder.Services.AddScoped<IdentityAuthService>();
 builder.Services.AddScoped<JwtTokenService>();
 
-builder.Services.AddScoped<MovieService>();
-builder.Services.AddScoped<MovieRepository>();
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+
+builder.Services.AddScoped<IMovieCommentService, MovieCommentService>();
+builder.Services.AddScoped<IMovieCommentRepository, MovieCommentRepository>();
 
 builder.Services.AddAutoMapper(opt =>
 {
@@ -138,15 +148,12 @@ builder.Services.AddAutoMapper(opt =>
 var app = builder.Build();
 app.MapOpenApi();
 
+app.UseSwaggerUI(o =>
+{
+    o.SwaggerEndpoint("/openapi/v1.json", "EFDiExample");
+    o.RoutePrefix = "swagger";
+});
 
-
-app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "EFDiExample"));
-
-// Configure the HTTP request pipeline.
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapOpenApi();
-//}
 
 app.UseHttpsRedirection();
 
